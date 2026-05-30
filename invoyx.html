@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>InvoyX — La facturation, enfin sereine</title>
+<meta name="description" content="La plateforme de facturation pensée pour les entreprises marocaines et africaines. Devis, factures, paiements, relances. Cloud ou On-Premise. Conforme DGI 2027." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#0C0B09;
+  --bg-2:#100E0A;
+  --panel:#15130D;
+  --card:#19160F;
+  --card-2:#211C14;
+  --line:rgba(244,239,230,.075);
+  --line-2:rgba(244,239,230,.14);
+  --line-gold:rgba(201,168,76,.26);
+  --gold:#C9A84C;
+  --gold-lite:#E6CB80;
+  --gold-deep:#9A7A2C;
+  --ivory:#F4EFE5;
+  --muted:#A39B89;
+  --dim:#6E665A;
+  --faint:#4A453C;
+  --ok:#86C99B;
+  --info:#86AEE0;
+  --warn:#E0B468;
+  --danger:#DB9384;
+  --serif:'Fraunces',Georgia,serif;
+  --sans:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --maxw:1240px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:var(--bg);color:var(--ivory);font-family:var(--sans);font-weight:400;line-height:1.6;overflow-x:hidden;font-size:16px}
+::selection{background:var(--gold);color:#0C0B09}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+section{position:relative}
+:focus-visible{outline:1.5px solid var(--gold);outline-offset:3px;border-radius:4px}
+
+/* ── grain overlay ── */
+.grain{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.045;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+/* ── helpers ── */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px}
+.kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);font-weight:500;display:inline-flex;align-items:center;gap:10px}
+.kicker::before{content:"";width:26px;height:1px;background:var(--gold);opacity:.6}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.serif{font-family:var(--serif)}
+.gold{color:var(--gold)}
+.ital{font-style:italic}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-family:var(--sans);font-weight:600;font-size:14.5px;padding:14px 26px;border-radius:100px;cursor:pointer;border:1px solid transparent;transition:all .4s var(--ease);white-space:nowrap}
+.btn svg{width:17px;height:17px;transition:transform .4s var(--ease)}
+.btn-gold{background:linear-gradient(135deg,var(--gold-lite),var(--gold) 55%,var(--gold-deep));color:#120E07;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 30px -10px rgba(201,168,76,.5)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 16px 44px -12px rgba(201,168,76,.6)}
+.btn-gold:hover svg{transform:translateX(4px)}
+.btn-ghost{background:transparent;border-color:var(--line-2);color:var(--ivory)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);background:rgba(201,168,76,.04)}
+.btn-sm{padding:11px 20px;font-size:13.5px}
+
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 15px;border-radius:100px;font-size:12.5px;font-weight:500;border:1px solid var(--line-gold);background:rgba(201,168,76,.06);color:var(--gold-lite)}
+.dotsep{width:4px;height:4px;border-radius:50%;background:var(--gold);opacity:.55;display:inline-block}
+
+/* reveal */
+[data-reveal]{opacity:0;transform:translateY(26px);transition:opacity 1s var(--ease),transform 1s var(--ease);transition-delay:var(--d,0s)}
+[data-reveal].in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}*{animation:none!important}}
+
+/* section heads */
+.shead{max-width:680px;margin-bottom:56px}
+.shead.center{margin-left:auto;margin-right:auto;text-align:center}
+.shead .idx{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.1em;display:block;margin-bottom:18px}
+.shead h2{font-family:var(--serif);font-weight:400;font-size:clamp(30px,4.4vw,52px);line-height:1.06;letter-spacing:-.01em;font-variation-settings:"opsz" 100}
+.shead p{margin-top:20px;color:var(--muted);font-size:clamp(16px,1.4vw,18px);line-height:1.65;max-width:560px}
+.shead.center p{margin-left:auto;margin-right:auto}
+
+/* ── announcement bar ── */
+.annc{position:relative;z-index:60;background:var(--bg-2);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;letter-spacing:.04em;color:var(--muted)}
+.annc .wrap{display:flex;align-items:center;justify-content:center;gap:12px;height:42px;text-align:center}
+.annc b{color:var(--gold-lite);font-weight:500}
+.annc a{color:var(--gold);display:inline-flex;align-items:center;gap:6px;transition:gap .3s var(--ease)}
+.annc a:hover{gap:11px}
+
+/* ── nav ── */
+.nav{position:sticky;top:0;z-index:50;transition:all .5s var(--ease)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:74px;transition:height .5s var(--ease)}
+.nav.scrolled{background:rgba(12,11,9,.78);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border-bottom:1px solid var(--line)}
+.nav.scrolled .nav-inner{height:62px}
+.brand{font-family:var(--sans);font-weight:700;font-size:23px;letter-spacing:-.03em;color:var(--ivory)}
+.brand .x{color:var(--gold)}
+.nav-links{display:flex;align-items:center;gap:34px}
+.nav-links a{font-size:14.5px;color:var(--muted);position:relative;transition:color .3s var(--ease)}
+.nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;width:0;height:1px;background:var(--gold);transition:width .35s var(--ease)}
+.nav-links a:hover{color:var(--ivory)}
+.nav-links a:hover::after{width:100%}
+.nav-r{display:flex;align-items:center;gap:14px}
+.nav-r a.login{font-size:14.5px;color:var(--muted);transition:color .3s}
+.nav-r a.login:hover{color:var(--gold)}
+.burger{display:none;background:none;border:none;cursor:pointer;color:var(--ivory)}
+.mobile{display:none}
+
+/* ── hero ── */
+.hero{padding:clamp(60px,9vw,120px) 0 clamp(70px,8vw,110px);overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0;pointer-events:none}
+.hero-bg .glow{position:absolute;border-radius:50%;filter:blur(40px)}
+.hero-bg .g1{top:-140px;right:-60px;width:620px;height:620px;background:radial-gradient(circle,rgba(201,168,76,.10),transparent 62%)}
+.hero-bg .g2{bottom:-200px;left:-120px;width:520px;height:520px;background:radial-gradient(circle,rgba(201,168,76,.05),transparent 62%)}
+.hero-bg .grid{position:absolute;inset:0;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:74px 74px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 70% at 60% 30%,#000 35%,transparent 78%);
+  mask-image:radial-gradient(ellipse 90% 70% at 60% 30%,#000 35%,transparent 78%)}
+.hero-bg .watermark{position:absolute;right:-2%;top:6%;font-family:var(--serif);font-size:30vw;line-height:.8;color:rgba(201,168,76,.025);font-weight:300;user-select:none}
+.hero-grid{position:relative;z-index:1;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero-copy .pill{margin-bottom:30px}
+.h1{font-family:var(--serif);font-weight:380;font-size:clamp(46px,7.4vw,92px);line-height:.98;letter-spacing:-.022em;color:var(--ivory);font-variation-settings:"opsz" 144}
+.h1 em{font-style:italic;color:var(--gold);font-weight:340}
+.lede{margin-top:30px;font-size:clamp(16.5px,1.5vw,19px);line-height:1.62;color:var(--muted);max-width:480px}
+.cta-row{margin-top:38px;display:flex;flex-wrap:wrap;gap:14px}
+.trust{margin-top:34px;display:flex;flex-wrap:wrap;align-items:center;gap:18px;font-family:var(--mono);font-size:12px;letter-spacing:.03em;color:var(--dim)}
+.trust span{display:inline-flex;align-items:center;gap:8px}
+.trust .ck{color:var(--ok)}
+
+/* hero product mock */
+.mock-stage{position:relative;perspective:1600px}
+.mock{position:relative;border:1px solid var(--line-2);border-radius:18px;background:linear-gradient(170deg,var(--card-2),var(--card));overflow:hidden;
+  box-shadow:0 50px 90px -30px rgba(0,0,0,.75),0 0 0 1px rgba(201,168,76,.05),0 0 80px -30px rgba(201,168,76,.18);
+  transform:rotateY(-9deg) rotateX(4deg) translateZ(0);transition:transform .8s var(--ease)}
+.mock-stage:hover .mock{transform:rotateY(-4deg) rotateX(2deg)}
+.mock-bar{display:flex;align-items:center;gap:7px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.mock-bar i{width:10px;height:10px;border-radius:50%;display:block}
+.mock-bar .u{margin-left:14px;font-family:var(--mono);font-size:11px;color:var(--faint)}
+.mock-body{padding:18px}
+.mk-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.mk-row .t{font-family:var(--serif);font-size:15px;color:var(--ivory)}
+.mk-row .b{font-family:var(--mono);font-size:10px;color:var(--gold);border:1px solid var(--line-gold);padding:3px 8px;border-radius:6px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:14px}
+.kpi{background:rgba(244,239,230,.025);border:1px solid var(--line);border-radius:11px;padding:11px}
+.kpi .l{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-bottom:7px}
+.kpi .v{font-family:var(--mono);font-size:13.5px;color:var(--ivory);font-weight:500}
+.kpi .d{font-size:9.5px;margin-top:5px}
+.chart{background:rgba(244,239,230,.02);border:1px solid var(--line);border-radius:11px;padding:13px;margin-bottom:11px}
+.chart .l{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;margin-bottom:11px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:62px}
+.bars i{flex:1;border-radius:3px 3px 0 0;background:rgba(201,168,76,.22);transition:height 1.1s var(--ease)}
+.bars i.on{background:linear-gradient(180deg,var(--gold-lite),var(--gold))}
+.tbl{border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.trow{display:grid;grid-template-columns:1.1fr 1fr .8fr .9fr;align-items:center;padding:9px 12px;font-size:10px}
+.trow+.trow{border-top:1px solid var(--line)}
+.trow .n{font-family:var(--mono);color:var(--gold)}
+.trow .c{color:var(--muted)}
+.trow .m{font-family:var(--mono);color:var(--ivory);text-align:right}
+.trow .s{justify-self:end;font-family:var(--mono);font-size:8.5px;padding:3px 7px;border-radius:5px}
+.chip{position:absolute;display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11.5px;font-weight:500;padding:9px 14px;border-radius:11px;background:rgba(20,18,12,.92);border:1px solid var(--line-gold);color:var(--gold-lite);backdrop-filter:blur(8px);box-shadow:0 14px 40px -12px rgba(0,0,0,.7)}
+.chip svg{width:14px;height:14px}
+.chip.c1{bottom:-16px;left:-26px;animation:float 6s ease-in-out infinite}
+.chip.c2{top:64px;right:-30px;animation:float 7s ease-in-out infinite .8s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* ── marquee ── */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2);padding:26px 0;overflow:hidden;position:relative}
+.marquee::before,.marquee::after{content:"";position:absolute;top:0;bottom:0;width:130px;z-index:2}
+.marquee::before{left:0;background:linear-gradient(90deg,var(--bg-2),transparent)}
+.marquee::after{right:0;background:linear-gradient(270deg,var(--bg-2),transparent)}
+.mq-label{text-align:center;font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);margin-bottom:20px}
+.mq-track{display:flex;gap:60px;width:max-content;animation:scroll 34s linear infinite}
+.marquee:hover .mq-track{animation-play-state:paused}
+.mq-track span{font-family:var(--serif);font-size:24px;color:var(--dim);white-space:nowrap;display:inline-flex;align-items:center;gap:60px;font-weight:400;letter-spacing:.01em}
+.mq-track span::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.4}
+@keyframes scroll{to{transform:translateX(-50%)}}
+
+/* ── stats ── */
+.stats{padding:clamp(64px,8vw,100px) 0}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:0 30px;border-left:1px solid var(--line)}
+.stat:first-child{padding-left:0;border-left:none}
+.stat .n{font-family:var(--serif);font-weight:380;font-size:clamp(40px,5vw,62px);line-height:1;color:var(--gold);letter-spacing:-.02em;font-variation-settings:"opsz" 144}
+.stat .l{margin-top:14px;font-size:14px;color:var(--muted);line-height:1.45}
+
+/* ── section base ── */
+.section{padding:clamp(80px,10vw,140px) 0;scroll-margin-top:80px}
+.section.alt{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+/* ── bento features ── */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.tile{position:relative;border:1px solid var(--line);border-radius:18px;background:var(--card);padding:30px;overflow:hidden;transition:transform .5s var(--ease),border-color .5s var(--ease),box-shadow .5s var(--ease)}
+.tile:hover{transform:translateY(-5px);border-color:var(--line-gold);box-shadow:0 30px 60px -28px rgba(0,0,0,.7),0 0 50px -30px rgba(201,168,76,.3)}
+.tile .num{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.1em}
+.tile .ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:rgba(201,168,76,.10);border:1px solid var(--line-gold);margin:18px 0 18px}
+.tile .ico svg{width:22px;height:22px;stroke:var(--gold)}
+.tile h3{font-family:var(--serif);font-weight:400;font-size:21px;letter-spacing:-.01em;color:var(--ivory);margin-bottom:9px}
+.tile p{font-size:14.5px;color:var(--muted);line-height:1.6}
+.t-6{grid-column:span 6}.t-4{grid-column:span 4}.t-3{grid-column:span 3}.t-5{grid-column:span 5}.t-7{grid-column:span 7}
+.tile.feat{display:flex;flex-direction:column;justify-content:space-between;min-height:300px}
+.tile-glow{position:absolute;inset:0;opacity:0;transition:opacity .5s var(--ease);background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(201,168,76,.07),transparent 60%);pointer-events:none}
+.tile:hover .tile-glow{opacity:1}
+/* mini visuals inside feature tiles */
+.mini-convert{display:flex;align-items:center;gap:14px;margin-top:26px}
+.mini-doc{flex:1;border:1px solid var(--line);border-radius:11px;padding:13px;background:rgba(244,239,230,.02)}
+.mini-doc .h{font-family:var(--mono);font-size:10px;letter-spacing:.06em}
+.mini-doc .bar{height:5px;border-radius:3px;background:rgba(244,239,230,.08);margin-top:9px}
+.mini-doc .bar.sm{width:60%}
+.mini-arrow{color:var(--gold);font-size:20px}
+.mini-tl{margin-top:24px;display:flex;flex-direction:column;gap:11px}
+.mini-tl .r{display:flex;align-items:center;gap:11px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.mini-tl .yr{color:var(--gold);width:42px}
+.mini-tl .d{flex:1;height:1px;background:var(--line)}
+
+/* ── steps ── */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:34px;position:relative}
+.steps::before{content:"";position:absolute;top:38px;left:6%;right:6%;height:1px;background:linear-gradient(90deg,transparent,var(--line-gold),transparent)}
+.step{position:relative}
+.step .n{font-family:var(--serif);font-weight:380;font-size:64px;line-height:1;color:var(--gold);opacity:.9;font-variation-settings:"opsz" 144;position:relative;display:inline-block}
+.step h3{font-family:var(--serif);font-weight:400;font-size:20px;margin:18px 0 9px;color:var(--ivory)}
+.step p{font-size:14px;color:var(--muted);line-height:1.6}
+
+/* ── deployment ── */
+.deploy-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.dplan{position:relative;border:1px solid var(--line);border-radius:22px;background:var(--card);padding:42px;overflow:hidden;transition:transform .5s var(--ease)}
+.dplan:hover{transform:translateY(-4px)}
+.dplan.feat{border-color:var(--line-gold);box-shadow:0 0 70px -30px rgba(201,168,76,.4)}
+.dplan .top{position:absolute;inset:0 0 auto;height:3px}
+.dplan.cloud .top{background:linear-gradient(90deg,#7FB0E8,#5A8FCF)}
+.dplan.feat .top{background:linear-gradient(90deg,var(--gold-lite),var(--gold-deep))}
+.dplan .ico{width:58px;height:58px;border-radius:17px;display:flex;align-items:center;justify-content:center;margin:18px 0 22px}
+.dplan.cloud .ico{background:rgba(127,176,232,.12)}
+.dplan.feat .ico{background:rgba(201,168,76,.12)}
+.dplan .ico svg{width:28px;height:28px}
+.dplan h3{font-family:var(--serif);font-weight:400;font-size:28px;color:var(--ivory);margin-bottom:8px}
+.dplan>p{color:var(--muted);font-size:15px;margin-bottom:26px}
+.dlist{list-style:none;display:flex;flex-direction:column;gap:13px}
+.dlist li{display:flex;align-items:flex-start;gap:11px;font-size:14.5px;color:var(--muted)}
+.dlist li svg{width:16px;height:16px;flex-shrink:0;margin-top:3px}
+.dprice{margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.dprice .from{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.dprice .v{font-family:var(--serif);font-weight:400;font-size:34px;color:var(--ivory);margin-top:6px}
+.dprice .v small{font-family:var(--sans);font-size:15px;color:var(--muted);font-weight:400}
+
+/* ── pricing ── */
+.toggle-wrap{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:54px}
+.toggle-wrap .lab{font-size:14.5px;color:var(--dim);transition:color .3s;cursor:pointer}
+.toggle-wrap .lab.on{color:var(--ivory)}
+.tg{width:56px;height:30px;border-radius:100px;background:var(--card-2);border:1px solid var(--line-2);position:relative;cursor:pointer;transition:background .4s var(--ease)}
+.tg.annual{background:rgba(201,168,76,.18);border-color:var(--line-gold)}
+.tg .knob{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:all .4s var(--ease)}
+.tg.annual .knob{left:29px;background:var(--gold)}
+.save{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:6px;background:rgba(201,168,76,.14);color:var(--gold)}
+.plans{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:start}
+.plan{position:relative;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:30px 26px;transition:transform .5s var(--ease),border-color .5s var(--ease)}
+.plan:hover{transform:translateY(-4px);border-color:var(--line-2)}
+.plan.pop{border-color:var(--line-gold);background:linear-gradient(180deg,rgba(201,168,76,.05),var(--card) 40%);box-shadow:0 0 60px -28px rgba(201,168,76,.45);transform:scale(1.025)}
+.plan.pop:hover{transform:scale(1.025) translateY(-4px)}
+.plan .badge{position:absolute;top:-12px;left:50%;transform:translateX(-50%)}
+.plan .nm{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:500;margin-bottom:6px}
+.plan .desc{font-size:13px;color:var(--dim);margin-bottom:24px;min-height:34px}
+.plan .price{font-family:var(--serif);font-weight:380;font-size:46px;color:var(--ivory);line-height:1;letter-spacing:-.02em;font-variation-settings:"opsz" 144}
+.plan .price small{font-family:var(--sans);font-size:14px;color:var(--muted);font-weight:400;letter-spacing:0}
+.plan .billed{font-family:var(--mono);font-size:11px;color:var(--dim);margin-top:8px;min-height:15px}
+.plan .btn{width:100%;margin:24px 0}
+.plan ul{list-style:none;display:flex;flex-direction:column;gap:12px}
+.plan ul li{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;color:var(--muted)}
+.plan ul li svg{width:14px;height:14px;flex-shrink:0;margin-top:3px}
+.price-note{text-align:center;margin-top:30px;font-family:var(--mono);font-size:11.5px;color:var(--dim);letter-spacing:.03em}
+
+/* ── dgi ── */
+.dgi-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.dgi-list{list-style:none;margin-top:34px;display:flex;flex-direction:column;gap:22px}
+.dgi-list li{display:flex;gap:15px}
+.dgi-list .ck{width:26px;height:26px;border-radius:50%;background:rgba(201,168,76,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.dgi-list .ck svg{width:13px;height:13px}
+.dgi-list .tt{font-weight:600;font-size:15px;color:var(--ivory);margin-bottom:3px}
+.dgi-list .dd{font-size:14px;color:var(--dim);line-height:1.5}
+.dgi-card{border:1px solid var(--line);border-radius:22px;background:var(--card);padding:44px;text-align:center}
+.dgi-card .big{font-family:var(--serif);font-weight:340;font-size:108px;line-height:.85;color:var(--gold);letter-spacing:-.03em;font-variation-settings:"opsz" 144}
+.dgi-card .cap{font-size:17px;color:var(--ivory);margin:10px 0 34px}
+.tl{display:flex;flex-direction:column;gap:12px;text-align:left}
+.tl-row{display:flex;align-items:center;gap:15px;padding:14px 16px;border-radius:12px;border:1px solid var(--line)}
+.tl-row.on{background:rgba(201,168,76,.06);border-color:var(--line-gold)}
+.tl-row .yr{font-family:var(--mono);font-size:13px;font-weight:600;flex-shrink:0;width:42px}
+.tl-row .tx{font-size:13.5px;flex:1}
+.tl-row .tg2{font-family:var(--mono);font-size:9.5px;padding:3px 8px;border-radius:5px;background:rgba(134,201,155,.14);color:var(--ok)}
+
+/* ── africa ── */
+.countries{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.country{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:24px;transition:transform .45s var(--ease),border-color .45s var(--ease)}
+.country:hover{transform:translateY(-5px);border-color:var(--line-gold)}
+.country .flag{font-size:34px;line-height:1;margin-bottom:14px}
+.country .cn{font-family:var(--serif);font-size:19px;color:var(--ivory);margin-bottom:5px}
+.country .meta{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:.02em}
+.country .tag{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:6px}
+.africa-foot{text-align:center;margin-top:46px}
+.africa-foot p{color:var(--muted);font-size:15px;margin-bottom:18px}
+
+/* ── quotes ── */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.quote{border:1px solid var(--line);border-radius:20px;background:var(--card);padding:34px;position:relative;transition:transform .5s var(--ease),border-color .5s var(--ease)}
+.quote:hover{transform:translateY(-4px);border-color:var(--line-2)}
+.quote .mark{font-family:var(--serif);font-size:80px;line-height:.6;color:var(--gold);opacity:.18;height:34px}
+.quote .stars{display:flex;gap:3px;margin-bottom:18px}
+.quote .stars svg{width:15px;height:15px;fill:var(--gold);stroke:var(--gold)}
+.quote p{font-size:15.5px;line-height:1.65;color:var(--ivory);margin-bottom:26px;font-family:var(--serif);font-weight:300;font-style:italic;letter-spacing:.005em}
+.quote .who{display:flex;align-items:center;gap:13px}
+.quote .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:600;background:rgba(201,168,76,.14);color:var(--gold);border:1px solid var(--line-gold)}
+.quote .who .nm{font-size:14px;font-weight:600;color:var(--ivory)}
+.quote .who .rl{font-size:12px;color:var(--dim);margin-top:2px}
+
+/* ── faq ── */
+.faq{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.faq-item{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;transition:border-color .4s var(--ease)}
+.faq-item[open]{border-color:var(--line-gold)}
+.faq-item summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:18px;padding:22px 24px;font-weight:500;font-size:15.5px;color:var(--ivory)}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary .q-idx{font-family:var(--mono);font-size:12px;color:var(--gold);flex-shrink:0}
+.faq-item summary .q-tx{flex:1}
+.faq-item summary .chev{width:18px;height:18px;flex-shrink:0;transition:transform .4s var(--ease);stroke:var(--dim)}
+.faq-item[open] summary .chev{transform:rotate(180deg);stroke:var(--gold)}
+.faq-body{padding:0 24px 24px 56px;font-size:14.5px;color:var(--muted);line-height:1.7}
+
+/* ── cta final ── */
+.cta-final{padding:clamp(90px,11vw,150px) 0;text-align:center;position:relative;overflow:hidden}
+.cta-final .glow{position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(201,168,76,.08),transparent 65%);pointer-events:none}
+.cta-final h2{position:relative;font-family:var(--serif);font-weight:360;font-size:clamp(36px,6vw,72px);line-height:1.02;letter-spacing:-.02em;font-variation-settings:"opsz" 144}
+.cta-final h2 em{font-style:italic;color:var(--gold)}
+.cta-final p{position:relative;margin:26px auto 38px;max-width:520px;font-size:17px;color:var(--muted);line-height:1.6}
+.cta-final .cta-row{justify-content:center}
+
+/* ── footer ── */
+.footer{background:var(--bg-2);border-top:1px solid var(--line);padding:80px 0 40px}
+.foot-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:60px}
+.foot-brand .brand{font-size:26px;margin-bottom:18px;display:inline-block}
+.foot-brand p{font-size:14.5px;color:var(--muted);line-height:1.65;max-width:330px;margin-bottom:22px}
+.foot-made{font-family:var(--mono);font-size:12px;color:var(--dim);display:inline-flex;align-items:center;gap:8px}
+.foot-col h4{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;font-weight:500}
+.foot-col ul{list-style:none;display:flex;flex-direction:column;gap:13px}
+.foot-col ul a{font-size:14px;color:var(--muted);transition:color .3s}
+.foot-col ul a:hover{color:var(--ivory)}
+.foot-bottom{padding-top:30px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px}
+.foot-bottom .cp{font-family:var(--mono);font-size:11.5px;color:var(--faint)}
+.foot-legal{display:flex;align-items:center;gap:24px}
+.foot-legal a{font-size:12.5px;color:var(--dim);transition:color .3s}
+.foot-legal a:hover{color:var(--gold)}
+.lang{display:flex;gap:6px}
+.lang button{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:7px;border:1px solid transparent;background:none;color:var(--dim);cursor:pointer;transition:all .3s}
+.lang button.on{background:rgba(201,168,76,.14);color:var(--gold)}
+.lang button:hover{color:var(--gold)}
+
+/* ── responsive ── */
+@media(max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:64px}
+  .mock-stage{max-width:520px}
+  .mock{transform:none}
+  .mock-stage:hover .mock{transform:none}
+  .chip.c1{left:0}.chip.c2{right:0}
+  .dgi-grid{grid-template-columns:1fr;gap:40px}
+  .deploy-grid{grid-template-columns:1fr}
+  .stats-grid{grid-template-columns:repeat(2,1fr);gap:40px 0}
+  .stat:nth-child(3){padding-left:0;border-left:none}
+  .quotes{grid-template-columns:1fr}
+  .countries{grid-template-columns:repeat(2,1fr)}
+  .plans{grid-template-columns:repeat(2,1fr)}
+  .plan.pop{transform:none}.plan.pop:hover{transform:translateY(-4px)}
+  .steps{grid-template-columns:repeat(2,1fr);gap:40px}
+  .steps::before{display:none}
+  .bento .t-6,.bento .t-7,.bento .t-5{grid-column:span 12}
+  .bento .t-4,.bento .t-3{grid-column:span 6}
+}
+@media(max-width:680px){
+  .nav-links,.nav-r .btn,.nav-r .login{display:none}
+  .burger{display:block}
+  .mobile.open{display:flex;flex-direction:column;gap:6px;padding:18px 28px 26px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .mobile a{padding:11px 0;font-size:16px;color:var(--muted)}
+  .mobile .btn{margin-top:10px;width:100%}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:38px}
+  .foot-brand{grid-column:span 2}
+  .countries,.plans,.bento .t-4,.bento .t-3{grid-template-columns:1fr;grid-column:span 12!important}
+  .stats-grid{grid-template-columns:1fr;gap:34px}
+  .stat{padding-left:0;border-left:none}
+  .steps{grid-template-columns:1fr}
+  .foot-bottom{flex-direction:column;align-items:flex-start}
+  .annc .wrap{font-size:11px;gap:8px}
+  .h1{font-size:clamp(44px,13vw,68px)}
+}
+</style>
+</head>
+<body>
+<div class="grain"></div>
+
+<!-- announcement -->
+<div class="annc">
+  <div class="wrap">
+    <span>🇲🇦 <b>Facturation électronique DGI</b> obligatoire dès 2027 —</span>
+    <a href="#dgi">Préparez votre entreprise <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7l7 7-7 7"/></svg></a>
+  </div>
+</div>
+
+<!-- nav -->
+<nav class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a href="#" class="brand">Invoy<span class="x">X</span></a>
+    <div class="nav-links">
+      <a href="#features">Fonctionnalités</a>
+      <a href="#deploy">Déploiement</a>
+      <a href="#pricing">Tarifs</a>
+      <a href="#africa">Afrique</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="nav-r">
+      <a href="#" class="login">Se connecter</a>
+      <a href="#" class="btn btn-gold btn-sm">Essai gratuit</a>
+      <button class="burger" id="burger" aria-label="Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile" id="mobile">
+    <a href="#features">Fonctionnalités</a>
+    <a href="#deploy">Déploiement</a>
+    <a href="#pricing">Tarifs</a>
+    <a href="#africa">Afrique</a>
+    <a href="#faq">FAQ</a>
+    <a href="#" class="btn btn-gold">Essai gratuit</a>
+  </div>
+</nav>
+
+<!-- hero -->
+<header class="hero">
+  <div class="hero-bg">
+    <div class="glow g1"></div>
+    <div class="glow g2"></div>
+    <div class="grid"></div>
+    <div class="watermark">X</div>
+  </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <span class="pill" data-reveal>Facturation · Maroc &amp; Afrique</span>
+      <h1 class="h1" data-reveal style="--d:.08s">La facturation,<br>enfin <em>sereine</em>.</h1>
+      <p class="lede" data-reveal style="--d:.16s">La plateforme pensée pour les entreprises marocaines et africaines. Devis, factures, paiements, relances — réunis dans une expérience d'une clarté absolue.</p>
+      <div class="cta-row" data-reveal style="--d:.24s">
+        <a href="#" class="btn btn-gold">Commencer gratuitement
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
+        </a>
+        <a href="#" class="btn btn-ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+          Voir la démo
+        </a>
+      </div>
+      <div class="trust" data-reveal style="--d:.32s">
+        <span><svg class="ck" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>14 jours gratuits</span>
+        <span class="dotsep"></span>
+        <span><svg class="ck" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Sans carte bancaire</span>
+        <span class="dotsep"></span>
+        <span><svg class="ck" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Conforme DGI 2027</span>
+      </div>
+    </div>
+
+    <div class="mock-stage" data-reveal style="--d:.3s">
+      <div class="mock">
+        <div class="mock-bar">
+          <i style="background:#E0867A"></i><i style="background:#E0B468"></i><i style="background:#86C99B"></i>
+          <span class="u">invoyx.ma / tableau-de-bord</span>
+        </div>
+        <div class="mock-body">
+          <div class="mk-row"><span class="t">Tableau de bord</span><span class="b">Mai 2026</span></div>
+          <div class="kpis">
+            <div class="kpi"><div class="l">CA du mois</div><div class="v">245 800</div><div class="d" style="color:var(--ok)">+12,4%</div></div>
+            <div class="kpi"><div class="l">Impayées</div><div class="v">23</div><div class="d" style="color:var(--warn)">387 400 MAD</div></div>
+            <div class="kpi"><div class="l">Recouvrement</div><div class="v">78%</div><div class="d" style="color:var(--info)">+5 pts</div></div>
+          </div>
+          <div class="chart">
+            <div class="l">Chiffre d'affaires mensuel</div>
+            <div class="bars">
+              <i style="height:34%"></i><i style="height:44%"></i><i style="height:30%"></i><i style="height:52%"></i><i style="height:46%"></i><i style="height:60%"></i><i style="height:42%"></i><i style="height:70%"></i><i style="height:56%"></i><i style="height:78%"></i><i style="height:66%"></i><i class="on" style="height:92%"></i>
+            </div>
+          </div>
+          <div class="tbl">
+            <div class="trow"><span class="n">FA-12-2026</span><span class="c">LYDEC SA</span><span class="m">48 000</span><span class="s" style="background:rgba(134,201,155,.16);color:var(--ok)">PAYÉE</span></div>
+            <div class="trow"><span class="n">FA-11-2026</span><span class="c">OCP Group</span><span class="m">72 500</span><span class="s" style="background:rgba(134,174,224,.16);color:var(--info)">ENVOYÉE</span></div>
+            <div class="trow"><span class="n">FA-10-2026</span><span class="c">Marjane</span><span class="m">35 200</span><span class="s" style="background:rgba(219,147,132,.16);color:var(--danger)">RETARD</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="chip c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>PDF généré en 1,2s</div>
+      <div class="chip c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>TVA 20% auto</div>
+    </div>
+  </div>
+</header>
+
+<!-- marquee -->
+<div class="marquee">
+  <div class="mq-label">La confiance des entreprises marocaines</div>
+  <div class="mq-track">
+    <span>LYDEC<span></span></span><span>OCP Group<span></span></span><span>Marjane Holding<span></span></span><span>Inwi<span></span></span><span>BMCE Bank<span></span></span><span>Royal Air Maroc<span></span></span><span>Attijariwafa<span></span></span><span>Cosumar<span></span></span>
+    <span>LYDEC<span></span></span><span>OCP Group<span></span></span><span>Marjane Holding<span></span></span><span>Inwi<span></span></span><span>BMCE Bank<span></span></span><span>Royal Air Maroc<span></span></span><span>Attijariwafa<span></span></span><span>Cosumar<span></span></span>
+  </div>
+</div>
+
+<!-- stats -->
+<section class="stats">
+  <div class="wrap stats-grid">
+    <div class="stat" data-reveal><div class="n" data-count="1200" data-suffix="K+">0</div><div class="l">Entreprises adressables<br>au Maroc</div></div>
+    <div class="stat" data-reveal style="--d:.1s"><div class="n" data-count="11" data-suffix="">0</div><div class="l">Pays africains<br>ciblés</div></div>
+    <div class="stat" data-reveal style="--d:.2s"><div class="n" data-count="2" data-suffix="">0</div><div class="l">Modes de déploiement<br>Cloud &amp; On-Premise</div></div>
+    <div class="stat" data-reveal style="--d:.3s"><div class="n" data-count="1" data-suffix=",2s">0</div><div class="l">Génération de facture<br>en PDF conforme</div></div>
+  </div>
+</section>
+
+<!-- features -->
+<section class="section" id="features">
+  <div class="wrap">
+    <div class="shead" data-reveal>
+      <span class="idx">(01) — Fonctionnalités</span>
+      <h2>Tout le cycle de facturation,<br>dans une seule interface.</h2>
+      <p>Du devis au paiement, en passant par les relances et le reporting. Conçu pour la réalité fiscale marocaine et africaine.</p>
+    </div>
+    <div class="bento">
+      <!-- large feature : devis -> facture -->
+      <article class="tile feat t-7" data-reveal onmousemove="tileGlow(event,this)">
+        <div class="tile-glow"></div>
+        <div>
+          <span class="num">01</span>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4v6h6M23 20v-6h-6M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg></div>
+          <h3>Devis → Facture, en un clic</h3>
+          <p>Créez un devis, envoyez-le, suivez son statut. Lorsqu'il est accepté, convertissez-le en facture instantanément — toutes les lignes sont reprises, le numéro est attribué automatiquement.</p>
+        </div>
+        <div class="mini-convert">
+          <div class="mini-doc"><div class="h gold">DV-16-2026</div><div class="bar"></div><div class="bar sm"></div></div>
+          <div class="mini-arrow">→</div>
+          <div class="mini-doc" style="border-color:var(--line-gold)"><div class="h gold">FA-14-2026</div><div class="bar"></div><div class="bar sm"></div></div>
+        </div>
+      </article>
+      <!-- DGI -->
+      <article class="tile feat t-5" data-reveal style="--d:.08s" onmousemove="tileGlow(event,this)">
+        <div class="tile-glow"></div>
+        <div>
+          <span class="num">02</span>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v5c0 5-3.5 9.74-7 11-3.5-1.26-7-6-7-11V6l7-4z"/></svg></div>
+          <h3>Conformité marocaine native</h3>
+          <p>ICE, RC, Patente, IF intégrés et validés. TVA 20% calculée automatiquement. Montant en lettres. Prêt pour la facturation électronique DGI 2027.</p>
+        </div>
+        <div class="mini-tl">
+          <div class="r"><span class="yr">ICE</span><span class="d"></span><span style="color:var(--ok)">✓ 15 chiffres</span></div>
+          <div class="r"><span class="yr">IF</span><span class="d"></span><span style="color:var(--ok)">✓ 8 chiffres</span></div>
+        </div>
+      </article>
+      <!-- relances -->
+      <article class="tile t-4" data-reveal onmousemove="tileGlow(event,this)">
+        <div class="tile-glow"></div>
+        <span class="num">03</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2zm16 2l-8 5-8-5"/></svg></div>
+        <h3>Relances automatiques</h3>
+        <p>Configurez vos règles — J-7, J+7, J+15, J+30. InvoyX envoie les rappels tout seul. Plus aucun impayé oublié.</p>
+      </article>
+      <!-- paiements -->
+      <article class="tile t-4" data-reveal style="--d:.08s" onmousemove="tileGlow(event,this)">
+        <div class="tile-glow"></div>
+        <span class="num">04</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 16l4-4 4 4 5-5"/></svg></div>
+        <h3>Suivi des paiements</h3>
+        <p>Virement, chèque, espèces, effet. Paiements partiels ou complets. Le solde et le statut se mettent à jour en temps réel.</p>
+      </article>
+      <!-- multi-pays -->
+      <article class="tile t-4" data-reveal style="--d:.16s" onmousemove="tileGlow(event,this)">
+        <div class="tile-glow"></div>
+        <span class="num">05</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 0c2.5 0 4.5 4.48 4.5 10S14.5 22 12 22 7.5 17.52 7.5 12 9.5 2 12 2zM2 12h20"/></svg></div>
+        <h3>Multi-pays africain</h3>
+        <p>TVA, devises et identifiants fiscaux configurables par pays : Maroc, Côte d'Ivoire, Sénégal, Tunisie et plus.</p>
+      </article>
+      <!-- dashboard large -->
+      <article class="tile feat t-6" data-reveal onmousemove="tileGlow(event,this)">
+        <div class="tile-glow"></div>
+        <div>
+          <span class="num">06</span>
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M9 16l3-3 3 3 4-5"/></svg></div>
+          <h3>Tableau de bord en temps réel</h3>
+          <p>Chiffre d'affaires, factures impayées, top clients, évolution mensuelle. Tout votre business piloté d'un seul coup d'œil.</p>
+        </div>
+        <div class="bars" style="margin-top:24px;height:48px">
+          <i style="height:40%;flex:1;background:rgba(201,168,76,.22);border-radius:3px 3px 0 0"></i><i style="height:62%;flex:1;background:rgba(201,168,76,.22);border-radius:3px 3px 0 0"></i><i style="height:48%;flex:1;background:rgba(201,168,76,.22);border-radius:3px 3px 0 0"></i><i style="height:76%;flex:1;background:rgba(201,168,76,.22);border-radius:3px 3px 0 0"></i><i style="height:58%;flex:1;background:rgba(201,168,76,.22);border-radius:3px 3px 0 0"></i><i style="height:90%;flex:1;background:linear-gradient(180deg,var(--gold-lite),var(--gold));border-radius:3px 3px 0 0"></i>
+        </div>
+      </article>
+      <!-- PDF -->
+      <article class="tile t-3" data-reveal style="--d:.08s" onmousemove="tileGlow(event,this)">
+        <div class="tile-glow"></div>
+        <span class="num">07</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-1 1v5h5"/></svg></div>
+        <h3>PDF professionnels</h3>
+        <p>Factures, avoirs, relevés — avec votre logo et vos couleurs.</p>
+      </article>
+      <!-- on-premise -->
+      <article class="tile t-3" data-reveal style="--d:.16s" onmousemove="tileGlow(event,this)">
+        <div class="tile-glow"></div>
+        <span class="num">08</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4zM6 7h.01M6 17h.01"/></svg></div>
+        <h3>Cloud ou On-Premise</h3>
+        <p>Hébergé par nous, ou sur vos propres serveurs.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- workflow -->
+<section class="section alt">
+  <div class="wrap">
+    <div class="shead center" data-reveal>
+      <span class="idx">(02) — Le parcours</span>
+      <h2>De la proposition au paiement,<br>en quatre temps.</h2>
+    </div>
+    <div class="steps">
+      <div class="step" data-reveal><span class="n">01</span><h3>Créez un devis</h3><p>Sélectionnez le client, ajoutez vos lignes. La TVA se calcule instantanément.</p></div>
+      <div class="step" data-reveal style="--d:.12s"><span class="n">02</span><h3>Convertissez</h3><p>Un clic. Le devis accepté devient une facture numérotée. Zéro re-saisie.</p></div>
+      <div class="step" data-reveal style="--d:.24s"><span class="n">03</span><h3>Envoyez &amp; suivez</h3><p>Envoyez le PDF par email. Suivez les paiements. Les relances partent seules.</p></div>
+      <div class="step" data-reveal style="--d:.36s"><span class="n">04</span><h3>Pilotez</h3><p>Dashboard temps réel : CA, impayés, top clients. Exportez vos rapports.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- deployment -->
+<section class="section" id="deploy">
+  <div class="wrap">
+    <div class="shead center" data-reveal>
+      <span class="idx">(03) — Déploiement</span>
+      <h2>Cloud ou On-Premise.<br>À vous de <em class="serif ital gold">choisir</em>.</h2>
+      <p>InvoyX est la seule solution de facturation au Maroc à proposer les deux modes — sans compromis sur les fonctionnalités.</p>
+    </div>
+    <div class="deploy-grid">
+      <article class="dplan cloud" data-reveal>
+        <div class="top"></div>
+        <span class="eyebrow">Pour les TPE &amp; PME</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 100-10z"/></svg></div>
+        <h3>InvoyX <span style="color:#7FB0E8">Cloud</span></h3>
+        <p>Hébergé par InvoyX. Zéro installation. Accessible partout, tout le temps.</p>
+        <ul class="dlist">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Aucune installation requise</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Mises à jour automatiques</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Sauvegarde quotidienne incluse</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Accessible sur mobile &amp; tablette</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Support par email &amp; chat</li>
+        </ul>
+        <div class="dprice"><div class="from">À partir de</div><div class="v">199 <small>MAD / mois</small></div></div>
+      </article>
+
+      <article class="dplan feat" data-reveal style="--d:.12s">
+        <div class="top"></div>
+        <span class="pill">Exclusivité InvoyX</span>
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm0 10a2 2 0 012-2h16a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4zM6 7h.01M6 17h.01"/></svg></div>
+        <h3>InvoyX <span class="gold">On-Premise</span></h3>
+        <p>Installé sur vos serveurs. Vos données restent chez vous, sous votre contrôle.</p>
+        <ul class="dlist">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Données hébergées chez vous</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Fonctionne même sans internet</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Contrôle total de l'infrastructure</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Idéal administrations &amp; ETI</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#C9A84C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Éligible subvention MOWAKABA (90%)</li>
+        </ul>
+        <div class="dprice"><div class="from">À partir de</div><div class="v">15 000 <small>MAD · licence</small></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- pricing -->
+<section class="section alt" id="pricing">
+  <div class="wrap">
+    <div class="shead center" data-reveal>
+      <span class="idx">(04) — Tarifs</span>
+      <h2>Des tarifs simples<br>et transparents.</h2>
+      <p>Commencez gratuitement. Évoluez à votre rythme. Aucun engagement.</p>
+    </div>
+    <div class="toggle-wrap" data-reveal>
+      <span class="lab on" id="labM">Mensuel</span>
+      <div class="tg" id="tg" role="switch" aria-checked="false" tabindex="0"><div class="knob"></div></div>
+      <span class="lab" id="labA">Annuel <span class="save">−20%</span></span>
+    </div>
+    <div class="plans">
+      <div class="plan" data-reveal>
+        <div class="nm" style="color:var(--dim)">Gratuit</div>
+        <div class="desc">Pour découvrir InvoyX</div>
+        <div class="price">0<small> MAD</small></div>
+        <div class="billed"></div>
+        <a href="#" class="btn btn-ghost btn-sm">Commencer</a>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>1 utilisateur</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>3 factures / mois</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>3 devis / mois</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>PDF basique</li>
+        </ul>
+      </div>
+      <div class="plan" data-reveal style="--d:.08s">
+        <div class="nm" style="color:#7FB0E8">Starter</div>
+        <div class="desc">Auto-entrepreneurs &amp; TPE</div>
+        <div class="price"><span data-m="199" data-a="159">199</span><small> MAD/mois</small></div>
+        <div class="billed" data-billed="1908"></div>
+        <a href="#" class="btn btn-ghost btn-sm">Essai 14 jours</a>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>1 utilisateur</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>50 factures / mois</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>PDF avec logo</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Relances email</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Support email</li>
+        </ul>
+      </div>
+      <div class="plan pop" data-reveal style="--d:.16s">
+        <span class="badge pill">Le plus populaire</span>
+        <div class="nm gold">Pro</div>
+        <div class="desc">PME en croissance</div>
+        <div class="price"><span data-m="399" data-a="319">399</span><small> MAD/mois</small></div>
+        <div class="billed" data-billed="3828"></div>
+        <a href="#" class="btn btn-gold btn-sm">Essai 14 jours</a>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>5 utilisateurs</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Factures illimitées</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Avoirs &amp; relevés clients</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Relances automatiques</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Rapports avancés</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Support prioritaire</li>
+        </ul>
+      </div>
+      <div class="plan" data-reveal style="--d:.24s">
+        <div class="nm" style="color:#B79FE0">Enterprise</div>
+        <div class="desc">ETI &amp; groupes</div>
+        <div class="price" style="font-size:30px">Sur mesure</div>
+        <div class="billed"></div>
+        <a href="#" class="btn btn-ghost btn-sm">Nous contacter</a>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#B79FE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Utilisateurs illimités</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#B79FE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>API &amp; multi-entité</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#B79FE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Facturation électronique DGI</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#B79FE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>On-Premise disponible</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="#B79FE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Support dédié &amp; formation</li>
+        </ul>
+      </div>
+    </div>
+    <p class="price-note">Tous les prix sont HT — TVA 20% applicable · Paiement par carte bancaire, CMI ou virement</p>
+  </div>
+</section>
+
+<!-- dgi -->
+<section class="section" id="dgi">
+  <div class="wrap dgi-grid">
+    <div data-reveal>
+      <span class="pill" style="border-color:rgba(219,147,132,.35);background:rgba(219,147,132,.07);color:var(--danger)">Échéance 2027 — 2028</span>
+      <h2 class="serif" style="font-weight:380;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.01em;margin-top:24px;font-variation-settings:'opsz' 100">Prêt pour la facturation<br>électronique <span class="gold ital">DGI</span></h2>
+      <p style="margin-top:20px;color:var(--muted);font-size:17px;line-height:1.62;max-width:480px">La facturation électronique devient obligatoire pour les PME marocaines en 2027-2028. InvoyX pose dès aujourd'hui les fondations d'une transition en douceur.</p>
+      <ul class="dgi-list">
+        <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="tt">Formats UBL / CII</div><div class="dd">Les standards internationaux exigés par la DGI</div></div></li>
+        <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="tt">Intégration plateforme DGI</div><div class="dd">Soumission et validation des factures (en préparation)</div></div></li>
+        <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="tt">Signature électronique</div><div class="dd">Authenticité et intégrité de chaque facture</div></div></li>
+        <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="tt">Archivage légal 10 ans</div><div class="dd">Conservation sécurisée de tous vos documents</div></div></li>
+      </ul>
+    </div>
+    <div class="dgi-card" data-reveal style="--d:.12s">
+      <div class="big">2027</div>
+      <div class="cap">Obligation pour les PME</div>
+      <div class="tl">
+        <div class="tl-row on"><span class="yr gold">2026</span><span class="tx">Grandes entreprises (CA &gt; 200M MAD)</span><span class="tg2">En cours</span></div>
+        <div class="tl-row"><span class="yr" style="color:var(--muted)">2027</span><span class="tx" style="color:var(--muted)">PME et ETI</span></div>
+        <div class="tl-row"><span class="yr" style="color:var(--dim)">2028+</span><span class="tx" style="color:var(--dim)">TPE et auto-entrepreneurs</span></div>
+      </div>
+      <p style="margin-top:24px;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.04em">Source : DGI — Loi de Finances 2024</p>
+    </div>
+  </div>
+</section>
+
+<!-- africa -->
+<section class="section alt" id="africa">
+  <div class="wrap">
+    <div class="shead center" data-reveal>
+      <span class="idx">(05) — Expansion</span>
+      <h2>Pensé pour le Maroc.<br>Conçu pour l'<em class="gold ital">Afrique</em>.</h2>
+      <p>InvoyX s'adapte à la réglementation fiscale de chaque pays : TVA, devise, identifiants fiscaux et format de facture.</p>
+    </div>
+    <div class="countries">
+      <div class="country" data-reveal><div class="flag">🇲🇦</div><div class="cn">Maroc</div><div class="meta">TVA 20% · MAD</div><span class="tag" style="background:rgba(134,201,155,.14);color:var(--ok)">Disponible</span></div>
+      <div class="country" data-reveal style="--d:.06s"><div class="flag">🇨🇮</div><div class="cn">Côte d'Ivoire</div><div class="meta">TVA 18% · FCFA</div><span class="tag" style="background:rgba(201,168,76,.14);color:var(--gold)">Bientôt</span></div>
+      <div class="country" data-reveal style="--d:.12s"><div class="flag">🇸🇳</div><div class="cn">Sénégal</div><div class="meta">TVA 18% · FCFA</div><span class="tag" style="background:rgba(201,168,76,.14);color:var(--gold)">Bientôt</span></div>
+      <div class="country" data-reveal style="--d:.18s"><div class="flag">🇹🇳</div><div class="cn">Tunisie</div><div class="meta">TVA 19% · TND</div><span class="tag" style="background:rgba(201,168,76,.14);color:var(--gold)">Bientôt</span></div>
+      <div class="country" data-reveal><div class="flag">🇧🇯</div><div class="cn">Bénin</div><div class="meta">TVA 18% · FCFA</div><span class="tag" style="background:rgba(134,174,224,.14);color:var(--info)">Prévu</span></div>
+      <div class="country" data-reveal style="--d:.06s"><div class="flag">🇨🇲</div><div class="cn">Cameroun</div><div class="meta">TVA 19,25% · FCFA</div><span class="tag" style="background:rgba(134,174,224,.14);color:var(--info)">Prévu</span></div>
+      <div class="country" data-reveal style="--d:.12s"><div class="flag">🇲🇱</div><div class="cn">Mali</div><div class="meta">TVA 18% · FCFA</div><span class="tag" style="background:rgba(134,174,224,.14);color:var(--info)">Prévu</span></div>
+      <div class="country" data-reveal style="--d:.18s"><div class="flag">🇳🇬</div><div class="cn">Nigeria</div><div class="meta">VAT 7,5% · NGN</div><span class="tag" style="background:rgba(134,174,224,.14);color:var(--info)">Prévu</span></div>
+    </div>
+    <div class="africa-foot" data-reveal>
+      <p>Votre pays n'est pas listé ? L'adaptation prend quelques semaines.</p>
+      <a href="#" class="btn btn-ghost btn-sm">Demander mon pays</a>
+    </div>
+  </div>
+</section>
+
+<!-- testimonials -->
+<section class="section">
+  <div class="wrap">
+    <div class="shead center" data-reveal>
+      <span class="idx">(06) — Témoignages</span>
+      <h2>Ils nous font confiance.</h2>
+    </div>
+    <div class="quotes">
+      <div class="quote" data-reveal>
+        <div class="mark">"</div>
+        <div class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <p>On est passé d'Excel à InvoyX en une journée. Mes factures sont conformes, et je sais exactement qui me doit combien.</p>
+        <div class="who"><div class="av">YB</div><div><div class="nm">Youssef B.</div><div class="rl">Gérant, TechConsult — Casablanca</div></div></div>
+      </div>
+      <div class="quote" data-reveal style="--d:.1s">
+        <div class="mark">"</div>
+        <div class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <p>La conversion devis vers facture en un clic, c'est exactement ce qui nous manquait. On gagne deux heures par jour.</p>
+        <div class="who"><div class="av">FZ</div><div><div class="nm">Fatima Z.</div><div class="rl">Comptable, Atlas Import — Tanger</div></div></div>
+      </div>
+      <div class="quote" data-reveal style="--d:.2s">
+        <div class="mark">"</div>
+        <div class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+        <p>Le mode on-premise nous a convaincus. Nos données restent chez nous, et ça fonctionne même quand internet est lent.</p>
+        <div class="who"><div class="av">MK</div><div><div class="nm">Mohamed K.</div><div class="rl">DG, Sahara Digital — Rabat</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- faq -->
+<section class="section alt" id="faq">
+  <div class="wrap">
+    <div class="shead center" data-reveal>
+      <span class="idx">(07) — FAQ</span>
+      <h2>Questions fréquentes.</h2>
+    </div>
+    <div class="faq" data-reveal>
+      <details class="faq-item" open>
+        <summary><span class="q-idx">01</span><span class="q-tx">InvoyX est-il conforme aux exigences de la DGI ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="faq-body">Oui. InvoyX respecte les exigences fiscales marocaines : TVA 20%, identifiants légaux (ICE, RC, IF, Patente), numérotation séquentielle des factures, et montant en lettres sur les PDF. Nous préparons activement l'intégration avec la plateforme de facturation électronique de la DGI pour 2027.</div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="q-idx">02</span><span class="q-tx">Quelle différence entre Cloud et On-Premise ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="faq-body">InvoyX Cloud est hébergé par nous — vous vous connectez via un navigateur, rien à installer. InvoyX On-Premise s'installe sur vos propres serveurs (Docker) : vos données restent chez vous et l'application fonctionne même sans internet. Les deux versions partagent les mêmes fonctionnalités.</div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="q-idx">03</span><span class="q-tx">Puis-je migrer mes données depuis Excel ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="faq-body">Oui. Nous importons vos clients, fournisseurs, produits et historique de facturation depuis Excel, CSV ou tout autre format. Le service est inclus dans les plans Pro et Enterprise, ou disponible en option à partir de 3 000 MAD.</div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="q-idx">04</span><span class="q-tx">Comment fonctionne le programme MOWAKABA ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="faq-body">MOWAKABA subventionne jusqu'à 90% du coût de digitalisation des TPE et 80% pour les PME. InvoyX est éligible : une licence à 35 000 MAD peut vous revenir à 3 500 MAD seulement. Nous vous accompagnons dans le montage du dossier.</div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="q-idx">05</span><span class="q-tx">InvoyX fonctionne-t-il dans d'autres pays africains ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="faq-body">Oui. Une architecture multi-pays gère la TVA configurable, les devises locales (MAD, FCFA, TND, NGN…) et les identifiants fiscaux par pays. Nous déployons actuellement en Côte d'Ivoire et au Sénégal, d'autres pays suivent.</div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="q-idx">06</span><span class="q-tx">Mes données sont-elles sécurisées ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="faq-body">Absolument. Données chiffrées en transit (TLS 1.3) et au repos. Chaque organisation est isolée au niveau de la base de données. En mode on-premise, vos données ne quittent jamais vos serveurs. Conformité à la loi 09-08 sur la protection des données personnelles.</div>
+      </details>
+      <details class="faq-item">
+        <summary><span class="q-idx">07</span><span class="q-tx">Puis-je essayer gratuitement ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
+        <div class="faq-body">Oui. Le plan gratuit permet de tester avec 3 factures par mois, sans limite de durée. Pour un test complet, l'essai Pro de 14 jours donne accès à toutes les fonctionnalités, sans engagement ni carte bancaire.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- cta final -->
+<section class="cta-final">
+  <div class="glow"></div>
+  <div class="wrap">
+    <h2 data-reveal>Prêt à moderniser<br>votre <em>facturation</em> ?</h2>
+    <p data-reveal style="--d:.1s">Rejoignez les entreprises marocaines qui ont déjà fait le pas. 14 jours d'essai gratuit, sans engagement, sans carte bancaire.</p>
+    <div class="cta-row" data-reveal style="--d:.2s">
+      <a href="#" class="btn btn-gold">Commencer maintenant
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
+      </a>
+      <a href="#" class="btn btn-ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+        Demander une démo
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- footer -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <a href="#" class="brand">Invoy<span class="x">X</span></a>
+        <p>La plateforme de facturation moderne pour les entreprises marocaines et africaines. Devis, factures, paiements, relances — réunis dans une expérience d'une clarté absolue.</p>
+        <span class="foot-made">🇲🇦 Conçu avec soin au Maroc</span>
+      </div>
+      <div class="foot-col">
+        <h4>Produit</h4>
+        <ul><li><a href="#features">Fonctionnalités</a></li><li><a href="#pricing">Tarifs</a></li><li><a href="#deploy">Cloud vs On-Premise</a></li><li><a href="#">Sécurité</a></li><li><a href="#">API (bientôt)</a></li></ul>
+      </div>
+      <div class="foot-col">
+        <h4>Ressources</h4>
+        <ul><li><a href="#dgi">Guide DGI 2027</a></li><li><a href="#">Blog</a></li><li><a href="#">Tutoriels vidéo</a></li><li><a href="#">Centre d'aide</a></li><li><a href="#faq">FAQ</a></li></ul>
+      </div>
+      <div class="foot-col">
+        <h4>Entreprise</h4>
+        <ul><li><a href="#">À propos</a></li><li><a href="#">Partenaires</a></li><li><a href="#">Contact</a></li><li><a href="#africa">Afrique</a></li><li><a href="#">Mentions légales</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span class="cp">© 2026 InvoyX. Tous droits réservés.</span>
+      <div class="foot-legal">
+        <a href="#">Conditions</a>
+        <a href="#">Confidentialité</a>
+        <a href="#">CGV</a>
+        <div class="lang"><button class="on">FR</button><button>AR</button><button>EN</button></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// nav scroll state
+const nav=document.getElementById('nav');
+const onScroll=()=>nav.classList.toggle('scrolled',window.scrollY>24);
+onScroll();window.addEventListener('scroll',onScroll,{passive:true});
+
+// mobile menu
+const burger=document.getElementById('burger'),mobile=document.getElementById('mobile');
+burger&&burger.addEventListener('click',()=>mobile.classList.toggle('open'));
+mobile&&mobile.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>mobile.classList.remove('open')));
+
+// reveal on scroll
+const io=new IntersectionObserver((es)=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('[data-reveal]').forEach(el=>io.observe(el));
+
+// counters
+const fmt=n=>n.toLocaleString('fr-FR');
+const cio=new IntersectionObserver((es)=>{es.forEach(e=>{
+  if(!e.isIntersecting)return;cio.unobserve(e.target);
+  const el=e.target,end=parseFloat(el.dataset.count),suf=el.dataset.suffix||'';
+  let cur=0;const steps=46,inc=end/steps;
+  const t=setInterval(()=>{cur+=inc;if(cur>=end){cur=end;clearInterval(t);}el.textContent=fmt(Math.round(cur))+suf;},26);
+  });
+},{threshold:.4});
+document.querySelectorAll('[data-count]').forEach(el=>cio.observe(el));
+
+// pricing toggle
+const tg=document.getElementById('tg'),labM=document.getElementById('labM'),labA=document.getElementById('labA');
+let annual=false;
+function setPricing(){
+  annual=!annual;
+  tg.classList.toggle('annual',annual);
+  tg.setAttribute('aria-checked',annual);
+  labM.classList.toggle('on',!annual);labA.classList.toggle('on',annual);
+  document.querySelectorAll('.plan .price span[data-m]').forEach(s=>{s.textContent=annual?s.dataset.a:s.dataset.m;});
+  document.querySelectorAll('.plan .billed[data-billed]').forEach(b=>{b.textContent=annual?('Facturé '+fmt(+b.dataset.billed)+' MAD/an'):'';});
+}
+tg.addEventListener('click',setPricing);
+tg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setPricing();}});
+
+// bento glow follow
+function tileGlow(e,el){const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px');}
+</script>
+</body>
+</html>
