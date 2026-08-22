@@ -283,7 +283,7 @@ section{position:relative}
 .tl{display:flex;flex-direction:column;gap:12px;text-align:left}
 .tl-row{display:flex;align-items:center;gap:15px;padding:14px 16px;border-radius:12px;border:1px solid var(--line)}
 .tl-row.on{background:rgba(201,168,76,.06);border-color:var(--line-gold)}
-.tl-row .yr{font-family:var(--mono);font-size:13px;font-weight:600;flex-shrink:0;width:42px}
+.tl-row .yr{font-family:var(--mono);font-size:12px;font-weight:600;flex-shrink:0;width:68px}
 .tl-row .tx{font-size:13.5px;flex:1}
 .tl-row .tg2{font-family:var(--mono);font-size:9.5px;padding:3px 8px;border-radius:5px;background:rgba(134,201,155,.14);color:var(--ok)}
 
@@ -351,6 +351,24 @@ section{position:relative}
 .lang button.on{background:rgba(201,168,76,.14);color:var(--gold)}
 .lang button:hover{color:var(--gold)}
 
+/* ── cta modal ── */
+.modal-overlay{position:fixed;inset:0;z-index:200;background:rgba(8,7,5,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal{position:relative;width:100%;max-width:440px;border:1px solid var(--line-gold);border-radius:20px;background:linear-gradient(170deg,var(--card-2),var(--card));padding:38px 34px;box-shadow:0 40px 90px -20px rgba(0,0,0,.7);transform:translateY(18px) scale(.98);transition:transform .35s var(--ease)}
+.modal-overlay.open .modal{transform:none}
+.modal-close{position:absolute;top:16px;right:16px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line-2);background:none;color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.modal-close:hover{color:var(--gold);border-color:var(--gold)}
+.modal h3{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--ivory);margin-bottom:12px}
+.modal p{font-size:14.5px;color:var(--muted);line-height:1.6;margin-bottom:24px}
+.modal form{display:flex;flex-direction:column;gap:12px}
+.modal input[type=email]{width:100%;padding:13px 16px;border-radius:10px;border:1px solid var(--line-2);background:rgba(244,239,230,.03);color:var(--ivory);font-family:var(--sans);font-size:14.5px}
+.modal input[type=email]:focus{outline:none;border-color:var(--gold)}
+.modal .btn{width:100%}
+.modal .fine{font-family:var(--mono);font-size:10.5px;color:var(--faint);text-align:center;margin-top:4px}
+.modal .ok{display:none;color:var(--ok);font-size:14.5px;text-align:center;padding:12px 0}
+.modal.sent form,.modal.sent p{display:none}
+.modal.sent .ok{display:block}
+
 /* ── responsive ── */
 @media(max-width:980px){
   .hero-grid{grid-template-columns:1fr;gap:64px}
@@ -395,7 +413,7 @@ section{position:relative}
 <!-- announcement -->
 <div class="annc">
   <div class="wrap">
-    <span>🇲🇦 <b>Facturation électronique DGI</b> obligatoire dès 2027 —</span>
+    <span>🇲🇦 <b>Facturation électronique DGI</b> — les premières obligations sont déjà en vigueur.</span>
     <a href="#dgi">Préparez votre entreprise <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7l7 7-7 7"/></svg></a>
   </div>
 </div>
@@ -413,7 +431,7 @@ section{position:relative}
     </div>
     <div class="nav-r">
       <a href="#" class="login">Se connecter</a>
-      <a href="#" class="btn btn-gold btn-sm">Essai gratuit</a>
+      <a href="#" class="btn btn-gold btn-sm js-cta">Essai gratuit</a>
       <button class="burger" id="burger" aria-label="Menu">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
@@ -425,7 +443,7 @@ section{position:relative}
     <a href="#pricing">Tarifs</a>
     <a href="#africa">Afrique</a>
     <a href="#faq">FAQ</a>
-    <a href="#" class="btn btn-gold">Essai gratuit</a>
+    <a href="#" class="btn btn-gold js-cta">Essai gratuit</a>
   </div>
 </nav>
 
@@ -443,10 +461,10 @@ section{position:relative}
       <h1 class="h1" data-reveal style="--d:.08s">La facturation,<br>enfin <em>sereine</em>.</h1>
       <p class="lede" data-reveal style="--d:.16s">La plateforme pensée pour les entreprises marocaines et africaines. Devis, factures, paiements, relances — réunis dans une expérience d'une clarté absolue.</p>
       <div class="cta-row" data-reveal style="--d:.24s">
-        <a href="#" class="btn btn-gold">Commencer gratuitement
+        <a href="#" class="btn btn-gold js-cta">Commencer gratuitement
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
         </a>
-        <a href="#" class="btn btn-ghost">
+        <a href="#" class="btn btn-ghost js-cta">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
           Voir la démo
         </a>
@@ -487,7 +505,7 @@ section{position:relative}
         </div>
       </div>
       <div class="chip c1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>PDF généré en 1,2s</div>
-      <div class="chip c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>TVA 20% auto</div>
+      <div class="chip c2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Tous les taux TVA</div>
     </div>
   </div>
 </header>
@@ -544,7 +562,7 @@ section{position:relative}
           <span class="num">02</span>
           <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v5c0 5-3.5 9.74-7 11-3.5-1.26-7-6-7-11V6l7-4z"/></svg></div>
           <h3>Conformité marocaine native</h3>
-          <p>ICE, RC, Patente, IF intégrés et validés. TVA 20% calculée automatiquement. Montant en lettres. Prêt pour la facturation électronique DGI 2027.</p>
+          <p>ICE, RC, Patente, IF intégrés et validés. Tous les taux de TVA marocains gérés automatiquement (20%, 14%, 10%, 7%, exonération). Montant en lettres. Prêt pour la facturation électronique DGI 2027.</p>
         </div>
         <div class="mini-tl">
           <div class="r"><span class="yr">ICE</span><span class="d"></span><span style="color:var(--ok)">✓ 15 chiffres</span></div>
@@ -687,7 +705,7 @@ section{position:relative}
         <div class="desc">Pour découvrir InvoyX</div>
         <div class="price">0<small> MAD</small></div>
         <div class="billed"></div>
-        <a href="#" class="btn btn-ghost btn-sm">Commencer</a>
+        <a href="#" class="btn btn-ghost btn-sm js-cta">Commencer</a>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>1 utilisateur</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--dim)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>3 factures / mois</li>
@@ -700,7 +718,7 @@ section{position:relative}
         <div class="desc">Auto-entrepreneurs &amp; TPE</div>
         <div class="price"><span data-m="199" data-a="159">199</span><small> MAD/mois</small></div>
         <div class="billed" data-billed="1908"></div>
-        <a href="#" class="btn btn-ghost btn-sm">Essai 14 jours</a>
+        <a href="#" class="btn btn-ghost btn-sm js-cta">Essai 14 jours</a>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>1 utilisateur</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="#7FB0E8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>50 factures / mois</li>
@@ -715,7 +733,7 @@ section{position:relative}
         <div class="desc">PME en croissance</div>
         <div class="price"><span data-m="399" data-a="319">399</span><small> MAD/mois</small></div>
         <div class="billed" data-billed="3828"></div>
-        <a href="#" class="btn btn-gold btn-sm">Essai 14 jours</a>
+        <a href="#" class="btn btn-gold btn-sm js-cta">Essai 14 jours</a>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>5 utilisateurs</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Factures illimitées</li>
@@ -730,7 +748,7 @@ section{position:relative}
         <div class="desc">ETI &amp; groupes</div>
         <div class="price" style="font-size:30px">Sur mesure</div>
         <div class="billed"></div>
-        <a href="#" class="btn btn-ghost btn-sm">Nous contacter</a>
+        <a href="#" class="btn btn-ghost btn-sm js-cta">Nous contacter</a>
         <ul>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="#B79FE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>Utilisateurs illimités</li>
           <li><svg viewBox="0 0 24 24" fill="none" stroke="#B79FE0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>API &amp; multi-entité</li>
@@ -748,9 +766,9 @@ section{position:relative}
 <section class="section" id="dgi">
   <div class="wrap dgi-grid">
     <div data-reveal>
-      <span class="pill" style="border-color:rgba(219,147,132,.35);background:rgba(219,147,132,.07);color:var(--danger)">Échéance 2027 — 2028</span>
+      <span class="pill" style="border-color:rgba(219,147,132,.35);background:rgba(219,147,132,.07);color:var(--danger)">Calendrier DGI 2026 — 2027</span>
       <h2 class="serif" style="font-weight:380;font-size:clamp(30px,4.2vw,48px);line-height:1.05;letter-spacing:-.01em;margin-top:24px;font-variation-settings:'opsz' 100">Prêt pour la facturation<br>électronique <span class="gold ital">DGI</span></h2>
-      <p style="margin-top:20px;color:var(--muted);font-size:17px;line-height:1.62;max-width:480px">La facturation électronique devient obligatoire pour les PME marocaines en 2027-2028. InvoyX pose dès aujourd'hui les fondations d'une transition en douceur.</p>
+      <p style="margin-top:20px;color:var(--muted);font-size:17px;line-height:1.62;max-width:480px">La facturation électronique est déjà obligatoire pour les grandes entreprises et les entreprises moyennes marocaines depuis 2026. Elle s'étendra aux PME, TPE et auto-entrepreneurs en 2027. InvoyX pose dès aujourd'hui les fondations d'une transition en douceur.</p>
       <ul class="dgi-list">
         <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="tt">Formats UBL / CII</div><div class="dd">Les standards internationaux exigés par la DGI</div></div></li>
         <li><span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg></span><div><div class="tt">Intégration plateforme DGI</div><div class="dd">Soumission et validation des factures (en préparation)</div></div></li>
@@ -760,13 +778,13 @@ section{position:relative}
     </div>
     <div class="dgi-card" data-reveal style="--d:.12s">
       <div class="big">2027</div>
-      <div class="cap">Obligation pour les PME</div>
+      <div class="cap">PME, TPE et auto-entrepreneurs</div>
       <div class="tl">
-        <div class="tl-row on"><span class="yr gold">2026</span><span class="tx">Grandes entreprises (CA &gt; 200M MAD)</span><span class="tg2">En cours</span></div>
-        <div class="tl-row"><span class="yr" style="color:var(--muted)">2027</span><span class="tx" style="color:var(--muted)">PME et ETI</span></div>
-        <div class="tl-row"><span class="yr" style="color:var(--dim)">2028+</span><span class="tx" style="color:var(--dim)">TPE et auto-entrepreneurs</span></div>
+        <div class="tl-row on"><span class="yr gold">Jan. 2026</span><span class="tx">Grandes entreprises</span><span class="tg2">En vigueur</span></div>
+        <div class="tl-row on"><span class="yr gold">Juil. 2026</span><span class="tx">Entreprises moyennes</span><span class="tg2">En vigueur</span></div>
+        <div class="tl-row"><span class="yr" style="color:var(--muted)">Jan. 2027</span><span class="tx" style="color:var(--muted)">PME, TPE et auto-entrepreneurs (CA &gt; 500 000 DH)</span></div>
       </div>
-      <p style="margin-top:24px;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.04em">Source : DGI — Loi de Finances 2024</p>
+      <p style="margin-top:24px;font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.04em;line-height:1.5">Calendrier prévisionnel selon les annonces de la DGI — seuils définitifs fixés par décret d'application.<br>Source : DGI — Loi de Finances 2024</p>
     </div>
   </div>
 </section>
@@ -796,47 +814,17 @@ section{position:relative}
   </div>
 </section>
 
-<!-- testimonials -->
-<section class="section">
-  <div class="wrap">
-    <div class="shead center" data-reveal>
-      <span class="idx">(06) — Témoignages</span>
-      <h2>Ils nous font confiance.</h2>
-    </div>
-    <div class="quotes">
-      <div class="quote" data-reveal>
-        <div class="mark">"</div>
-        <div class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-        <p>On est passé d'Excel à InvoyX en une journée. Mes factures sont conformes, et je sais exactement qui me doit combien.</p>
-        <div class="who"><div class="av">YB</div><div><div class="nm">Youssef B.</div><div class="rl">Gérant, TechConsult — Casablanca</div></div></div>
-      </div>
-      <div class="quote" data-reveal style="--d:.1s">
-        <div class="mark">"</div>
-        <div class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-        <p>La conversion devis vers facture en un clic, c'est exactement ce qui nous manquait. On gagne deux heures par jour.</p>
-        <div class="who"><div class="av">FZ</div><div><div class="nm">Fatima Z.</div><div class="rl">Comptable, Atlas Import — Tanger</div></div></div>
-      </div>
-      <div class="quote" data-reveal style="--d:.2s">
-        <div class="mark">"</div>
-        <div class="stars"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
-        <p>Le mode on-premise nous a convaincus. Nos données restent chez nous, et ça fonctionne même quand internet est lent.</p>
-        <div class="who"><div class="av">MK</div><div><div class="nm">Mohamed K.</div><div class="rl">DG, Sahara Digital — Rabat</div></div></div>
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- faq -->
 <section class="section alt" id="faq">
   <div class="wrap">
     <div class="shead center" data-reveal>
-      <span class="idx">(07) — FAQ</span>
+      <span class="idx">(06) — FAQ</span>
       <h2>Questions fréquentes.</h2>
     </div>
     <div class="faq" data-reveal>
       <details class="faq-item" open>
         <summary><span class="q-idx">01</span><span class="q-tx">InvoyX est-il conforme aux exigences de la DGI ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <div class="faq-body">Oui. InvoyX respecte les exigences fiscales marocaines : TVA 20%, identifiants légaux (ICE, RC, IF, Patente), numérotation séquentielle des factures, et montant en lettres sur les PDF. Nous préparons activement l'intégration avec la plateforme de facturation électronique de la DGI pour 2027.</div>
+        <div class="faq-body">Oui. InvoyX respecte les exigences fiscales marocaines : tous les taux de TVA (20%, 14%, 10%, 7%, exonération), identifiants légaux (ICE, RC, IF, Patente), numérotation séquentielle des factures, et montant en lettres sur les PDF. Nous préparons activement l'intégration avec la plateforme de facturation électronique de la DGI pour 2027.</div>
       </details>
       <details class="faq-item">
         <summary><span class="q-idx">02</span><span class="q-tx">Quelle différence entre Cloud et On-Premise ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
@@ -849,7 +837,7 @@ section{position:relative}
 
       <details class="faq-item">
         <summary><span class="q-idx">04</span><span class="q-tx">InvoyX fonctionne-t-il dans d'autres pays africains ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
-        <div class="faq-body">Oui. Une architecture multi-pays gère la TVA configurable, les devises locales (MAD, FCFA, TND, NGN…) et les identifiants fiscaux par pays. Nous déployons actuellement en Côte d'Ivoire et au Sénégal, d'autres pays suivent.</div>
+        <div class="faq-body">Oui. Une architecture multi-pays gère la TVA configurable, les devises locales (MAD, FCFA, TND, NGN…) et les identifiants fiscaux par pays. L'expansion en Côte d'Ivoire et au Sénégal est planifiée pour 2027.</div>
       </details>
       <details class="faq-item">
         <summary><span class="q-idx">05</span><span class="q-tx">Mes données sont-elles sécurisées ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></summary>
@@ -870,10 +858,10 @@ section{position:relative}
     <h2 data-reveal>Prêt à moderniser<br>votre <em>facturation</em> ?</h2>
     <p data-reveal style="--d:.1s">Rejoignez les entreprises marocaines qui ont déjà fait le pas. 14 jours d'essai gratuit, sans engagement, sans carte bancaire.</p>
     <div class="cta-row" data-reveal style="--d:.2s">
-      <a href="#" class="btn btn-gold">Commencer maintenant
+      <a href="#" class="btn btn-gold js-cta">Commencer maintenant
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7l7 7-7 7"/></svg>
       </a>
-      <a href="#" class="btn btn-ghost">
+      <a href="#" class="btn btn-ghost js-cta">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
         Demander une démo
       </a>
@@ -900,20 +888,40 @@ section{position:relative}
       </div>
       <div class="foot-col">
         <h4>Entreprise</h4>
-        <ul><li><a href="#">À propos</a></li><li><a href="#">Partenaires</a></li><li><a href="#">Contact</a></li><li><a href="#africa">Afrique</a></li><li><a href="#">Mentions légales</a></li></ul>
+        <ul><li><a href="#">À propos</a></li><li><a href="#">Partenaires</a></li><li><a href="#">Contact</a></li><li><a href="#africa">Afrique</a></li><li><a href="mentions-legales.html">Mentions légales</a></li></ul>
       </div>
     </div>
     <div class="foot-bottom">
       <span class="cp">© 2026 InvoyX. Tous droits réservés.</span>
       <div class="foot-legal">
-        <a href="#">Conditions</a>
-        <a href="#">Confidentialité</a>
-        <a href="#">CGV</a>
-        <div class="lang"><button class="on">FR</button><button>AR</button><button>EN</button></div>
+        <a href="mentions-legales.html">Mentions légales</a>
+        <a href="confidentialite.html">Confidentialité</a>
+        <a href="cgv.html">CGV</a>
       </div>
     </div>
   </div>
 </footer>
+
+<!--
+  Intégration Brevo : créez un formulaire dans Brevo (Contacts > Formulaires > Formulaire classique),
+  copiez l'URL "action" du <form> généré et collez-la ci-dessous à la place de
+  "TODO_BREVO_FORM_ACTION_URL". Le champ email doit garder name="EMAIL" (nom attendu par Brevo).
+-->
+<div class="modal-overlay" id="ctaModal">
+  <div class="modal" id="ctaModalBox">
+    <button class="modal-close" id="ctaModalClose" aria-label="Fermer">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <h3>Lancement imminent</h3>
+    <p>Inscrivez-vous pour être prévenu et recevoir le guide DGI 2027.</p>
+    <form action="TODO_BREVO_FORM_ACTION_URL" method="post" target="_blank" id="ctaModalForm">
+      <input type="email" name="EMAIL" placeholder="vous@entreprise.ma" required />
+      <button type="submit" class="btn btn-gold">S'inscrire</button>
+    </form>
+    <div class="ok">Merci — vous recevrez le guide DGI 2027 dès sa sortie.</div>
+    <div class="fine">Aucun spam. Désinscription en un clic.</div>
+  </div>
+</div>
 
 <script>
 // nav scroll state
@@ -957,6 +965,16 @@ tg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefa
 
 // bento glow follow
 function tileGlow(e,el){const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px');}
+
+// cta modal (email capture — app pas encore publique)
+const ctaModal=document.getElementById('ctaModal'),ctaModalBox=document.getElementById('ctaModalBox'),ctaModalForm=document.getElementById('ctaModalForm');
+function openCtaModal(){ctaModal.classList.add('open');ctaModalBox.classList.remove('sent');document.body.style.overflow='hidden';}
+function closeCtaModal(){ctaModal.classList.remove('open');document.body.style.overflow='';}
+document.querySelectorAll('.js-cta').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openCtaModal();}));
+document.getElementById('ctaModalClose').addEventListener('click',closeCtaModal);
+ctaModal.addEventListener('click',e=>{if(e.target===ctaModal)closeCtaModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCtaModal();});
+ctaModalForm.addEventListener('submit',()=>{ctaModalBox.classList.add('sent');});
 </script>
 </body>
 </html>
